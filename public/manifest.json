@@ -1,0 +1,18 @@
+{
+  "name": "DocuFlow Studio — All-in-One PDF & Image Suite",
+  "short_name": "DocuFlow",
+  "version": "0.0.03b",
+  "description": "Offline-first PDF editor, compressor, OCR, signer, and image converter.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#6366f1",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%236366f1'/%3E%3Cpath d='M56 52h52l28 28v60a12 12 0 0 1-12 12H56a12 12 0 0 1-12-12V64a12 12 0 0 1 12-12z' fill='white'/%3E%3Cpath d='M108 52v28h28' fill='%23c7d2fe'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

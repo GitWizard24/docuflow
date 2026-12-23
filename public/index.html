@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuFlow Studio — Offline-First PDF, Image, Video &amp; Audio Suite</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236366f1'/%3E%3Ctext x='32' y='42' font-size='30' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3ED%3C/text%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#6366f1" />
+
+  <!-- Tailwind CSS Play CDN -->
+ <link rel="stylesheet" href="./output.css" />
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- Offline-capable Libraries (cached by sw.js after first load) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors duration-200">
+
+  <!-- Header Bar with Hover Mega-Menus -->
+  <header class="border-b border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </div>
+        <div class="min-w-0 hidden sm:block">
+          <h1 id="appBrandName" class="text-sm font-bold tracking-tight truncate leading-none">DocuFlow Studio</h1>
+          <p id="appTagline" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Offline-First Suite</p>
+        </div>
+      </button>
+
+      <!-- Hover Navigation Menus -->
+      <nav class="hidden md:flex items-center gap-1 text-xs font-medium">
+        <!-- TOOLS -->
+        <div class="relative nav-group">
+          <button type="button" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900 flex items-center gap-1 cursor-pointer">
+            Tools
+            <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="nav-dropdown absolute left-0 top-full pt-1.5 w-64">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-2 space-y-1">
+              <button type="button" data-route="pdf-tools" class="route-btn w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-500/10 flex items-center justify-between cursor-pointer">
+                <span>PDF Tools</span><span class="text-[10px] text-emerald-500 font-mono">OFFLINE</span>
+              </button>
+              <button type="button" data-route="image-tools" class="route-btn w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-500/10 flex items-center justify-between cursor-pointer">
+                <span>Image Tools</span><span class="text-[10px] text-emerald-500 font-mono">OFFLINE</span>
+              </button>
+              <button type="button" data-route="video-tools" data-online="1" title="Requires internet connection (Online API system)" class="route-btn w-full text-left px-3 py-2 rounded-xl hover:bg-amber-500/10 flex items-center justify-between cursor-pointer">
+                <span>Video Tools</span><span class="text-[10px] text-amber-500 font-mono">ONLINE</span>
+              </button>
+              <button type="button" data-route="audio-tools" data-online="1" title="Requires internet connection (Online API system)" class="route-btn w-full text-left px-3 py-2 rounded-xl hover:bg-amber-500/10 flex items-center justify-between cursor-pointer">
+                <span>Audio Tools</span><span class="text-[10px] text-amber-500 font-mono">ONLINE</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMPRESSOR -->
+        <div class="relative nav-group">
+          <button type="button" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900 flex items-center gap-1 cursor-pointer">
+            Compressor
+            <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="nav-dropdown absolute left-0 top-full pt-1.5 w-64">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-2 space-y-1">
+              <button type="button" data-route="compress-pdf" class="route-btn w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-500/10 flex items-center justify-between cursor-pointer">
+                <span>PDF &amp; Documents</span><span class="text-[10px] text-emerald-500 font-mono">OFFLINE</span>
+              </button>
+              <button type="button" data-route="compress-image" class="route-btn w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-500/10 flex items-center justify-between cursor-pointer">
+                <span>Image Tools</span><span class="text-[10px] text-emerald-500 font-mono">OFFLINE</span>
+              </button>
+              <button type="button" data-route="compress-gif" class="route-btn w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-500/10 flex items-center justify-between cursor-pointer">
+                <span>GIF Compressor</span><span class="text-[10px] text-emerald-500 font-mono">OFFLINE</span>
+              </button>
+              <button type="button" data-route="compress-media" data-online="1" title="Requires internet connection (Online API system)" class="route-btn w-full text-left px-3 py-2 rounded-xl hover:bg-amber-500/10 flex items-center justify-between cursor-pointer">
+                <span>Video &amp; Audio</span><span class="text-[10px] text-amber-500 font-mono">ONLINE</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONVERTER -->
+        <div class="relative nav-group">
+          <button type="button" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-900 flex items-center gap-1 cursor-pointer">
+            Converter
+            <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="nav-dropdown absolute left-0 top-full pt-1.5 w-64">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-2 space-y-1">
+              <button type="button" data-route="convert-image" class="route-btn w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-500/10 flex items-center justify-between cursor-pointer">
+                <span>Image Converter</span><span class="text-[10px] text-emerald-500 font-mono">OFFLINE</span>
+              </button>
+              <button type="button" data-route="convert-pdf" class="route-btn w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-500/10 flex items-center justify-between cursor-pointer">
+                <span>PDF &amp; Docs</span><span class="text-[10px] text-amber-500 font-mono">HYBRID</span>
+              </button>
+              <button type="button" data-route="convert-gif" class="route-btn w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-500/10 flex items-center justify-between cursor-pointer">
+                <span>GIF &amp; Others</span><span class="text-[10px] text-emerald-500 font-mono">OFFLINE</span>
+              </button>
+              <button type="button" data-route="convert-media" data-online="1" title="Requires internet connection (Online API system)" class="route-btn w-full text-left px-3 py-2 rounded-xl hover:bg-amber-500/10 flex items-center justify-between cursor-pointer">
+                <span>Video &amp; Audio</span><span class="text-[10px] text-amber-500 font-mono">ONLINE</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="modeToggleBtn" type="button" title="Toggle Offline / Online API mode"
+          class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-full border transition cursor-pointer bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
+          <span id="modeToggleIcon"></span>
+          <span id="modeToggleLabel" class="hidden sm:inline">Offline</span>
+        </button>
+
+        <button id="pwaInstallBtn" type="button"
+          class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="hidden sm:inline">Install</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" title="Switch Light / Dark Mode"
+          class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+          <svg class="w-4 h-4 hidden dark:block text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="w-4 h-4 block dark:hidden text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <button id="clearAllBtnTop" type="button" disabled
+          class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 hover:text-rose-500 transition cursor-pointer disabled:opacity-40" title="Clear Queue">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Unified Error Banner -->
+    <div id="unifiedErrorBox" class="hidden"></div>
+
+    <!-- Pending Update Banner -->
+    <div id="updateBanner" class="hidden bg-indigo-600/15 border border-indigo-500/40 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <span id="updateBannerText" class="text-indigo-700 dark:text-indigo-200 font-medium"></span>
+      <button id="updateApplyBtn" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold cursor-pointer">
+        Reload &amp; Update
+      </button>
+    </div>
+
+    <!-- Active Tool Header -->
+    <section class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <h2 id="activeToolTitle" class="text-xl sm:text-2xl font-bold tracking-tight">All-in-One Workspace</h2>
+          <span id="activeToolBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">OFFLINE READY</span>
+        </div>
+        <p id="activeToolDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          Hover over <strong>Tools</strong>, <strong>Compressor</strong>, or <strong>Converter</strong> in the header bar to open a dedicated tool page.
+        </p>
+      </div>
+      <span id="onlineQuotaBadge" class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+        Online: 0/10
+      </span>
+    </section>
+
+    <!-- Upload + Controls Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-8 flex flex-col gap-4">
+        <div id="dropzone" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 bg-white dark:bg-slate-900/60 rounded-2xl p-8 text-center transition-all cursor-pointer flex flex-col items-center justify-center min-h-[210px]">
+          <input id="fileInput" type="file" multiple class="hidden"
+            accept=".jpg,.jpeg,.jfif,.png,.webp,.bmp,.gif,.ico,.svg,.tga,.tiff,.tif,.eps,.psd,.heic,.heif,.pdf,.txt,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.epub,.json,.html,.htm,.css,.js,.csv,.xml,.md,.mp4,.webm,.mp3,.wav" />
+          <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center mb-3">
+            <svg class="w-7 h-7 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+          </div>
+          <h3 class="text-base sm:text-lg font-semibold">Drop files here or click to browse</h3>
+          <p id="dropzoneHint" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            JPG, JPEG, JFIF, PNG, WebP, BMP, GIF, ICO, SVG, TGA, TIFF, EPS, PSD, HEIC, HEIF, PDF, TXT, Docs
+          </p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="progressContainer" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="progressLabel" class="font-medium text-indigo-500">Processing...</span>
+            <div class="flex items-center gap-3 font-mono text-[11px] text-slate-500">
+              <span id="progressBytes">0 B / 0 B</span>
+              <span id="progressPercent" class="font-semibold text-indigo-500">0%</span>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-150 w-0"></div>
+          </div>
+          <div id="progressSummary" class="text-[11px] text-slate-500"></div>
+        </div>
+
+        <!-- Contextual Action Buttons -->
+        <div id="contextActionsBar" class="flex flex-wrap gap-2">
+          <button id="btnMergePdfs" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">Merge PDFs &amp; Edit</button>
+          <button id="btnImagesToPdf" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-violet-600 hover:bg-violet-500 text-white cursor-pointer">Images → PDF</button>
+          <button id="btnMergeMixed" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">Merge PDFs + Images</button>
+          <button id="btnSplitPdf" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">Split PDF</button>
+          <button id="btnNumbersPdf" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-sky-600 hover:bg-sky-500 text-white cursor-pointer">Page / Bates #</button>
+          <button id="btnTwoUpPdf" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-teal-600 hover:bg-teal-500 text-white cursor-pointer">2 Pages / Sheet</button>
+          <button id="btnWatermarkPdf" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-amber-600 hover:bg-amber-500 text-white cursor-pointer">Watermark PDF</button>
+          <button id="btnOcrCount" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">OCR &amp; Word Count</button>
+          <button id="btnPassportPhoto" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-fuchsia-600 hover:bg-fuchsia-500 text-white cursor-pointer">Passport Photo</button>
+          <button id="btnConvertImages" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-cyan-600 hover:bg-cyan-500 text-white cursor-pointer">Convert Image Format</button>
+          <button id="btnOnlineMediaAction" type="button" data-requires-online="1" title="Requires internet connection (Online API system)" class="online-only-btn px-3 py-2 rounded-lg text-xs font-medium border border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-300 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
+            Run Online API (Video/Audio/Office/HEIC)
+          </button>
+        </div>
+
+        <!-- Post-Action Suggestions -->
+        <div id="suggestionsCard" class="hidden bg-indigo-500/5 border border-indigo-500/20 rounded-2xl p-4 space-y-2">
+          <div class="text-xs font-semibold text-indigo-600 dark:text-indigo-300">Recommended Next Steps</div>
+          <div id="nextSuggestions" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Settings Panel -->
+      <aside class="lg:col-span-4 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+        <h3 class="text-sm font-semibold">Controls &amp; Settings</h3>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <label for="qualitySlider" class="text-slate-500">Quality (Images / PDF)</label>
+            <span id="qualityValue" class="font-mono font-semibold text-indigo-500">70%</span>
+          </div>
+          <input id="qualitySlider" type="range" min="15" max="100" value="70" class="w-full accent-indigo-600 cursor-pointer" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="targetSizeValue" class="text-[11px] text-slate-500 block mb-1">Target Size</label>
+            <input id="targetSizeValue" type="number" min="5" placeholder="e.g. 200"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+          </div>
+          <div>
+            <label for="targetSizeUnit" class="text-[11px] text-slate-500 block mb-1">Unit</label>
+            <select id="targetSizeUnit" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs">
+              <option value="KB" selected>KB</option>
+              <option value="MB">MB</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="imageFormat" class="text-[11px] text-slate-500 block mb-1">Image Format</label>
+            <select id="imageFormat" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs">
+              <option value="image/webp" selected>WebP (Offline)</option>
+              <option value="image/jpeg">JPEG / JPG (Offline)</option>
+              <option value="image/jfif">JFIF (Offline)</option>
+              <option value="image/png">PNG (Offline)</option>
+              <option value="image/bmp">BMP (Offline)</option>
+              <option value="image/x-icon">ICO (Offline)</option>
+              <option value="image/svg+xml">SVG Wrapper (Offline)</option>
+              <option value="image/tga">TGA (Offline)</option>
+              <option value="image/tiff">TIFF (Offline)</option>
+              <option value="application/postscript">EPS Raster (Offline)</option>
+              <option value="image/vnd.adobe.photoshop">PSD Flat (Offline)</option>
+              <option value="image/gif">GIF Static (Offline)</option>
+              <option value="image/heic">HEIC (Online API)</option>
+              <option value="image/heif">HEIF (Online API)</option>
+              <option value="original">Original (No Convert)</option>
+            </select>
+          </div>
+          <div>
+            <label for="maxWidth" class="text-[11px] text-slate-500 block mb-1">Max Width</label>
+            <select id="maxWidth" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs">
+              <option value="0">Original</option>
+              <option value="1920">1920px</option>
+              <option value="1280" selected>1280px</option>
+              <option value="800">800px</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+          <label class="flex items-center gap-2 text-xs cursor-pointer">
+            <input id="chkTrialExclude" type="checkbox" checked class="rounded accent-indigo-600" />
+            <span>Trial &amp; Exclude (skip same-format / failed)</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs cursor-pointer">
+            <input id="chkEncryptOutput" type="checkbox" class="rounded accent-indigo-600" />
+            <span>Encrypt downloads (AES-256-GCM <code>.enc</code>)</span>
+          </label>
+          <input id="encryptPassword" type="password" placeholder="Encryption password (optional)"
+            class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs" />
+        </div>
+
+        <button id="compressAllBtn" disabled
+          class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-semibold transition cursor-pointer">
+          Process Queue
+        </button>
+      </aside>
+    </div>
+
+    <!-- Files Queue -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold">Files Queue <span id="fileCountBadge" class="text-[11px] font-mono bg-slate-200 dark:bg-slate-800 px-2 py-0.5 rounded-full">0</span></h3>
+        <button id="downloadAllBtn" type="button" disabled
+          class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white disabled:opacity-40 transition cursor-pointer">
+          Download All (.zip)
+        </button>
+      </div>
+      <div id="emptyState" class="bg-white/60 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-500">
+        No files added yet. Drop images, PDFs, or documents above.
+      </div>
+      <div id="fileList" class="grid grid-cols-1 gap-2.5"></div>
+    </section>
+
+    <!-- Temp Storage & Auto-Wipe -->
+    <section class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-semibold">Temporary Storage &amp; Auto-Wipe</h3>
+        <div class="flex items-center gap-2">
+          <select id="autoWipeSelect" class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1 text-xs">
+            <option value="0">On tab close only</option>
+            <option value="60">After 1m idle</option>
+            <option value="300" selected>After 5m idle</option>
+          </select>
+          <button id="btnWipeNow" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium bg-rose-500/15 text-rose-500 border border-rose-500/30 cursor-pointer">Wipe Now</button>
+        </div>
+      </div>
+      <div class="text-xs">Active RAM: <strong id="tempMemUsage" class="text-indigo-500 font-mono">0 B (0 blobs)</strong></div>
+    </section>
+  </main>
+
+  <!-- PDF Page Editor Modal -->
+  <div id="pdfEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <h4 id="pdfEditorTitle" class="text-sm font-semibold">PDF Page Editor</h4>
+          <p class="text-[11px] text-slate-500">Reorder, rotate 90°, or delete pages before building locally.</p>
+        </div>
+        <button id="closePdfEditorBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">&times;</button>
+      </div>
+      <div class="px-5 py-2.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <input id="pdfEditorFilename" type="text" value="edited.pdf" class="px-3 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono" />
+        <span id="pdfEditorPageCount" class="text-xs font-mono bg-slate-200 dark:bg-slate-800 px-2.5 py-0.5 rounded-full">0 pages</span>
+      </div>
+      <div id="pdfEditorGrid" class="flex-1 overflow-y-auto p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+        <button id="btnPdfEditorCancel" type="button" class="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs cursor-pointer">Cancel</button>
+        <button id="btnPdfEditorAddQueue" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-500/15 text-indigo-500 border border-indigo-500/30 text-xs cursor-pointer">Save to Queue</button>
+        <button id="btnPdfEditorDownload" type="button" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer">Build &amp; Download</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OCR Output Modal -->
+  <div id="ocrModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-2xl w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h4 class="text-sm font-semibold">OCR Extracted Text &amp; Counts</h4>
+        <button id="closeOcrBtn" type="button" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer">&times;</button>
+      </div>
+      <div id="ocrStats" class="flex gap-4 text-xs font-mono text-indigo-500"></div>
+      <textarea id="ocrResultText" rows="10" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-mono"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="copyOcrBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs cursor-pointer">Copy Text</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Us Modal -->
+  <div id="aboutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h4 class="text-sm font-semibold">About DocuFlow Studio</h4>
+        <button id="closeAboutBtn" type="button" class="p-1 text-slate-400 hover:text-white cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        DocuFlow Studio runs offline inside your browser using local RAM, Web Crypto AES-256-GCM encryption, and cached web libraries (pdf-lib, PDF.js, JSZip, Tesseract.js).
+      </p>
+      <div class="text-[11px] font-mono bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-3 space-y-1">
+        <div>Version: <strong id="aboutVersion">v2.1.0</strong></div>
+        <div>Storage: <strong>Browser RAM + localStorage (settings)</strong></div>
+        <div>Mode: <strong id="aboutMode">Offline</strong></div>
+      </div>
+      <div class="flex justify-end">
+        <button id="aboutCloseFooterBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800/80 bg-white/60 dark:bg-slate-950/60 mt-10 py-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-slate-700 dark:text-slate-200">DocuFlow Studio</span>
+        <span id="footerVersion" class="font-mono px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-[11px]">v2.1.0</span>
+        <span>· Modular HTML / CSS / JS · Offline-first SVG icons</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="checkUpdateBtn" type="button" class="hover:text-indigo-500 cursor-pointer">Check for Updates</button>
+        <button id="aboutUsBtn" type="button" class="hover:text-indigo-500 cursor-pointer">About Us</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- External Application Script -->
+  <script src="./app.js" defer></script>
+</body>
+</html>
